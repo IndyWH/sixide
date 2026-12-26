@@ -1,0 +1,17 @@
+SIXIDE ON WINDOWS
+
+The app
+1. Double-click Sixide.exe.
+2. If Windows says it protected your PC, choose More info, then Run anyway.
+   It says this because the program is not signed.
+3. Play notes with the keys A S D F G H J K L and W E T Y U O P.
+
+The plugin, for a music program
+1. For VST3, copy Sixide.vst3 into C:\Program Files\Common Files\VST3
+2. For CLAP, copy Sixide.clap into C:\Program Files\Common Files\CLAP
+3. Make the folder if it is not there.
+4. Ask your music program to look for new plugins.
+
+Your own sounds are in the file %APPDATA%\Sixide\sounds.json
+
+Source code, help and licence: https://github.com/IndyWH/sixide

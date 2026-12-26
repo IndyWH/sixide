@@ -55,11 +55,45 @@ jobs:
           name: mac
           path: sixide-mac.zip
 
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      # So that people need no extra Microsoft download.
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace --locked
+      - run: cargo build --release --locked -p sixide-app -p sixide-plugin
+      - name: Pack the app and the plugins
+        run: |
+          mkdir -p out/Sixide/Sixide.vst3/Contents/x86_64-win
+          cp target/release/sixide.exe out/Sixide/Sixide.exe
+          cp target/release/sixide.dll out/Sixide/Sixide.clap
+          cp target/release/sixide.dll out/Sixide/Sixide.vst3/Contents/x86_64-win/Sixide.vst3
+          cp docs/windows.txt "out/Sixide/How to install.txt"
+          cp -r LICENSE README.md out/Sixide/
+          cd out && 7z a ../sixide-windows-x86_64.zip Sixide
+      # Without the window tests: the GitHub machine has no graphics card.
+      - name: Test the VST3 plugin with pluginval
+        run: |
+          curl -sSfL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
+          7z x pluginval.zip -opluginval
+          ./pluginval/pluginval.exe --strictness-level 10 --skip-gui-tests --validate out/Sixide/Sixide.vst3
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: sixide-windows-x86_64.zip
+
   # Publishes a test version when the version in Cargo.toml has no release yet. After trying it, make it
   # the official one with: gh release edit v0.0.0 --prerelease=false --latest
   release:
     if: github.event_name == 'push'
-    needs: [linux, mac]
+    needs: [linux, windows, mac]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -76,6 +110,6 @@ jobs:
           if gh release view "$version" >/dev/null 2>&1; then
             echo "$version is already published"
           else
-            gh release create "$version" sixide-linux-x86_64.zip sixide-mac.zip --prerelease --target "$GITHUB_SHA" --title "Sixide $version" \
-              --notes "The first version. Linux: unzip, then run ./scripts/install-linux.sh. Mac: unzip in Downloads, then run bash ~/Downloads/Sixide/install.sh in Terminal."
+            gh release create "$version" sixide-linux-x86_64.zip sixide-windows-x86_64.zip sixide-mac.zip --prerelease --target "$GITHUB_SHA" --title "Sixide $version" \
+              --notes "Now for Windows too. Linux: unzip, then run ./scripts/install-linux.sh. Windows: unzip, then open Sixide.exe; How to install.txt covers the plugins. Mac: unzip in Downloads, then run bash ~/Downloads/Sixide/install.sh in Terminal."
           fi

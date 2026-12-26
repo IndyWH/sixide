@@ -13,11 +13,11 @@ Juno-60 of 1982 and Juno-106 of 1984. It is a sister to [Dexide](https://github.
 - **An arp built in.** Hold a chord and Sixide plays it for you, in time with your song.
 - **A chord sequencer built in.** Pick chords, line them up, and Sixide plays them. It can feed the arp.
 - **256 sounds included**, and room for your own.
-- **Free and open**, for Linux and Mac.
+- **Free and open**, for Linux, Windows and Mac.
 
 It runs in three ways:
 
-- on its own, as a desktop app on Linux and macOS
+- on its own, as a desktop app on Linux, Windows and macOS
 - as a CLAP or VST3 plugin in a music program
 - as an Audio Unit in Logic on a Mac
 
@@ -29,7 +29,7 @@ It runs in three ways:
 | CLAP and VST3 on Linux | Pass clap-validator and pluginval at its highest level (10), and the VST3 plays in Carla. Not tried in a full music program yet |
 | Mac app and Audio Unit | Not tried by a person yet. GitHub builds them and runs Apple's own test (auval) before each release |
 | A real MIDI keyboard | Not tried yet |
-| Windows | No version yet |
+| Windows app and plugins | GitHub builds them on Windows and runs pluginval on the VST3, without the window tests, before each release. The app and the plugin window were checked in Wine, a Windows emulator. Nobody has played it on a Windows PC yet |
 
 If you try one of these, please open an issue and say how it went.
 
@@ -47,6 +47,21 @@ same script.
 
 Everything goes into your home folder: `~/.local/bin/sixide`, `~/.clap/Sixide.clap` and
 `~/.vst3/Sixide.vst3`.
+
+## Install on Windows
+
+1. Download `sixide-windows-x86_64.zip` from the [Releases page](https://github.com/IndyWH/sixide/releases).
+2. Right-click it and choose Extract All.
+3. Open the `Sixide` folder and double-click `Sixide.exe`.
+
+Windows may say it protected your PC, because the program is not signed. Choose More info, then
+Run anyway.
+
+To use Sixide in a music program, copy `Sixide.vst3` into `C:\Program Files\Common Files\VST3`, or
+`Sixide.clap` into `C:\Program Files\Common Files\CLAP`. Make the folder if it is not there.
+
+To compile it yourself, install [Rust](https://rustup.rs) with the Visual Studio C++ build tools and run
+`cargo build --release -p sixide-app -p sixide-plugin`.
 
 ## Install on a Mac
 
@@ -87,7 +102,7 @@ In the app and the plugin:
 Some sounds go above full level when you play chords, as they do in KR-106. The desktop app has a limiter for
 this. The plugin leaves the sound alone, so turn down Volume or the track if the meter goes red.
 
-Your own sounds are in `~/.local/share/Sixide/sounds.json` on Linux and
+Your own sounds are in `~/.local/share/Sixide/sounds.json` on Linux, `%APPDATA%\Sixide\sounds.json` on Windows and
 `~/Library/Application Support/Sixide/sounds.json` on a Mac. A sound you save takes the place of a built-in
 one, which you can bring back at any time.
 
@@ -116,6 +131,10 @@ The same notes and settings were played through both programs and every sample w
 - The 256 built-in sounds: 83,001,344 samples, all identical
 - 1,000 random runs, with the settings moving while notes play: 176,452,272 samples, all identical. For these,
   one fault in KR-106 was mended first. It is the first point below
+
+This was measured on Linux. The maths functions of Windows and macOS round the last bit of some answers in
+another way. You cannot hear it in most sounds. In a few, where the filter howls by itself, the howl can meet the
+notes a little differently.
 
 `tests/reference/` holds the programs that do this. They were compared with KR-106 2.5.13, commit bc15cae.
 
