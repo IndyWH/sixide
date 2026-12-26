@@ -1,0 +1,8 @@
+# Windows must not change line endings in sound banks or in text that is built into the program.
+* text=auto eol=lf
+*.syx binary
+*.rgba binary
+*.png binary
+*.mp4 binary
+*.ico binary
+*.ttf binary

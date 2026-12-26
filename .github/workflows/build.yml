@@ -1,0 +1,81 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push stops the older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y build-essential pkg-config libasound2-dev
+      - run: rustup update stable && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace --locked
+      - run: cargo build --release --locked -p sixide-app -p sixide-plugin
+      - name: Pack the ready-made programs with the source
+        run: |
+          mkdir -p out/sixide/prebuilt/linux-x86_64
+          git archive HEAD | tar x -C out/sixide
+          cp target/release/sixide target/release/libsixide.so out/sixide/prebuilt/linux-x86_64/
+          cd out && zip -qry ../sixide-linux-x86_64.zip sixide
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: sixide-linux-x86_64.zip
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace --locked
+      - run: ./scripts/install-mac.sh --package
+      - name: Install from the package, as a user would
+        run: |
+          ditto -x -k sixide-mac.zip "$RUNNER_TEMP/try"
+          bash "$RUNNER_TEMP/try/Sixide/install.sh"
+          lipo -archs ~/Library/Audio/Plug-Ins/Components/Sixide.component/Contents/MacOS/Sixide
+          codesign --verify --deep --strict ~/Library/Audio/Plug-Ins/Components/Sixide.component ~/Applications/Sixide.app
+      - name: Apple's own test of the Audio Unit
+        run: auval -v aumu Sxid Indy
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac
+          path: sixide-mac.zip
+
+  # Publishes a test version when the version in Cargo.toml has no release yet. After trying it, make it
+  # the official one with: gh release edit v0.0.0 --prerelease=false --latest
+  release:
+    if: github.event_name == 'push'
+    needs: [linux, mac]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+      - run: |
+          version=v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "$version is already published"
+          else
+            gh release create "$version" sixide-linux-x86_64.zip sixide-mac.zip --prerelease --target "$GITHUB_SHA" --title "Sixide $version" \
+              --notes "The first version. Linux: unzip, then run ./scripts/install-linux.sh. Mac: unzip in Downloads, then run bash ~/Downloads/Sixide/install.sh in Terminal."
+          fi

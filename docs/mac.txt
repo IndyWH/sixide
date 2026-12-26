@@ -1,0 +1,19 @@
+SIXIDE ON A MAC
+
+It runs on Apple and Intel Macs with macOS 11 or newer.
+
+1. Leave this Sixide folder in your Downloads folder.
+2. Open Terminal and paste this line:
+
+   bash ~/Downloads/Sixide/install.sh
+
+3. The app is now in the Applications folder of your home folder.
+4. In Logic, choose AU Instruments, then Sixide.
+
+The script copies the app and the plugins (Audio Unit, VST3 and CLAP) into your own folders. It also
+lifts the block that macOS puts on downloaded programs, for Sixide only. macOS adds that block because
+Sixide is not signed with a paid Apple account. You can read the script in any text editor first.
+
+Your own sounds are in ~/Library/Application Support/Sixide/sounds.json
+
+Source code, help and licence: https://github.com/IndyWH/sixide

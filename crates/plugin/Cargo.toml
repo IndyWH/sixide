@@ -1,0 +1,21 @@
+[package]
+name = "sixide-plugin"
+description = "Sixide as a CLAP, VST3 and Audio Unit plugin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "sixide"
+crate-type = ["cdylib"]
+
+[dependencies]
+sixide-core.workspace = true
+sixide-ui.workspace = true
+clack-plugin = "0.2"
+clack-extensions = { version = "0.2", features = ["audio-ports", "clack-plugin", "gui", "note-ports", "params", "raw-window-handle_06", "state", "voice-info"] }
+# Shows the CLAP plugin to hosts as a VST3 plugin and, on a Mac, as an Audio Unit.
+clap-wrapper = "0.18"
+crossbeam-queue = "0.3.14"
+egui-baseview = "0.9"

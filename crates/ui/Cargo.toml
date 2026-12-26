@@ -1,0 +1,12 @@
+[package]
+name = "sixide-ui"
+description = "The Sixide window, shared by the plugin and the desktop app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+sixide-core.workspace = true
+# The newest egui that egui-baseview, the plugin window library, supports.
+egui = { version = "0.37", default-features = false }

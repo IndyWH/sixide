@@ -1,0 +1,7 @@
+[package]
+name = "sixide-engine"
+description = "The Sixide sound engine: a Rust port of the Ultramaster KR-106 engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true

@@ -1,0 +1,7 @@
+/target
+/prebuilt
+__pycache__
+/sixide-*.zip
+# Working notes and the first drawing of the panel.
+/HANDOVER.md
+/panel.*
